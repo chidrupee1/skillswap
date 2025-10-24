@@ -18,8 +18,7 @@ import {
 import {
   Person as PersonIcon,
   School as SchoolIcon,
-  People as PeopleIcon,
-  Message as MessageIcon
+  People as PeopleIcon
 } from '@mui/icons-material';
 
 const Dashboard = () => {
@@ -49,15 +48,12 @@ const Dashboard = () => {
       const matchesRes = await axios.get('/api/matches');
       const matches = matchesRes.data;
       
-      // Load messages
-      const messagesRes = await axios.get('/api/messages');
-      const messages = messagesRes.data;
+      
 
       setStats({
         skillsToTeach: user.skillsToTeach?.length || 0,
         skillsToLearn: user.skillsToLearn?.length || 0,
-        matches: matches.length,
-        messages: messages.length
+        matches: matches.length
       });
 
       setRecentSkills(skills.slice(0, 3));
@@ -122,14 +118,7 @@ const Dashboard = () => {
             color="success.main"
           />
         </Grid>
-        <Grid item xs={12} sm={6} md={3}>
-          <StatCard
-            title="Messages"
-            value={stats.messages}
-            icon={<MessageIcon fontSize="large" />}
-            color="info.main"
-          />
-        </Grid>
+        
       </Grid>
 
       <Grid container spacing={3}>

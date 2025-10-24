@@ -8,7 +8,6 @@ import Dashboard from './components/Dashboard';
 import Profile from './components/Profile';
 import Skills from './components/Skills';
 import Matches from './components/Matches';
-import Messages from './components/Messages';
 
 function AppContent() {
   const { user, logout } = useAuth();
@@ -49,9 +48,6 @@ function AppContent() {
           <Button color="inherit" onClick={() => setCurrentPage('matches')}>
             Matches
           </Button>
-          <Button color="inherit" onClick={() => setCurrentPage('messages')}>
-            Messages
-          </Button>
           <Button color="inherit" onClick={handleLogout}>
             Logout
           </Button>
@@ -63,7 +59,6 @@ function AppContent() {
         {currentPage === 'profile' && <Profile />}
         {currentPage === 'skills' && <Skills />}
         {currentPage === 'matches' && <Matches />}
-        {currentPage === 'messages' && <Messages />}
       </Container>
     </Box>
   );

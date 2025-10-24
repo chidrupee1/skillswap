@@ -16,8 +16,7 @@ import {
 } from '@mui/material';
 import {
   Person as PersonIcon,
-  Email as EmailIcon,
-  Message as MessageIcon
+  Email as EmailIcon
 } from '@mui/icons-material';
 
 const Matches = () => {
@@ -37,17 +36,6 @@ const Matches = () => {
       setMessage('Error loading matches: ' + (err.response?.data?.msg || err.message));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleSendMessage = async (match) => {
-    try {
-      // This would open a message dialog or navigate to messages
-      setMessage(`Opening conversation with ${match.user.name}...`);
-      // For now, we'll just show a success message
-      setTimeout(() => setMessage(''), 3000);
-    } catch (err) {
-      setMessage('Error sending message: ' + err.message);
     }
   };
 
@@ -189,22 +177,11 @@ const Matches = () => {
                   <Button
                     fullWidth
                     variant="contained"
-                    startIcon={<MessageIcon />}
-                    onClick={() => handleSendMessage(match)}
-                    sx={{ mb: 1 }}
+                    startIcon={<EmailIcon />}
+                    href={`mailto:${match.user.email}`}
                   >
-                    Send Message
+                    Contact via Email
                   </Button>
-                  {match.user.contact && (
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<EmailIcon />}
-                      href={`mailto:${match.user.email}`}
-                    >
-                      Contact Directly
-                    </Button>
-                  )}
                 </Box>
               </Card>
             </Grid>
@@ -216,4 +193,3 @@ const Matches = () => {
 };
 
 export default Matches;
-

@@ -15,7 +15,6 @@ app.use(express.json());
 // Database collections - handle case where db might be null
 const usersCollection = db ? db.collection('users') : null;
 const skillsCollection = db ? db.collection('skills') : null;
-const messagesCollection = db ? db.collection('messages') : null;
 
 // Auth middleware
 const auth = (req, res, next) => {
@@ -333,89 +332,6 @@ app.get('/api/matches', auth, async (req, res) => {
     );
 
     res.json(uniqueMatches);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
-  }
-});
-
-// Message routes
-app.post('/api/messages', auth, [
-  body('receiverId').notEmpty().withMessage('Receiver ID is required'),
-  body('content').notEmpty().withMessage('Message content is required')
-], async (req, res) => {
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
-  }
-
-  try {
-    const { receiverId, content, skillId } = req.body;
-    const messageData = {
-      senderId: req.user.user.id,
-      receiverId,
-      content,
-      skillId: skillId || null,
-      createdAt: new Date()
-    };
-
-    const messageRef = await messagesCollection.add(messageData);
-    const messageDoc = await messageRef.get();
-    res.json({ id: messageDoc.id, ...messageDoc.data() });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
-  }
-});
-
-app.get('/api/messages', auth, async (req, res) => {
-  try {
-    const messagesSnapshot = await messagesCollection
-      .where('senderId', '==', req.user.user.id)
-      .get();
-    
-    const receivedMessagesSnapshot = await messagesCollection
-      .where('receiverId', '==', req.user.user.id)
-      .get();
-    
-    const allMessages = [];
-    
-    // Process sent messages
-    for (const messageDoc of messagesSnapshot.docs) {
-      const messageData = messageDoc.data();
-      const senderDoc = await usersCollection.doc(messageData.senderId).get();
-      const receiverDoc = await usersCollection.doc(messageData.receiverId).get();
-      const skillDoc = messageData.skillId ? await skillsCollection.doc(messageData.skillId).get() : null;
-      
-      allMessages.push({
-        id: messageDoc.id,
-        ...messageData,
-        senderId: { id: senderDoc.id, name: senderDoc.data().name },
-        receiverId: { id: receiverDoc.id, name: receiverDoc.data().name },
-        skillId: skillDoc ? { id: skillDoc.id, title: skillDoc.data().title } : null
-      });
-    }
-    
-    // Process received messages
-    for (const messageDoc of receivedMessagesSnapshot.docs) {
-      const messageData = messageDoc.data();
-      const senderDoc = await usersCollection.doc(messageData.senderId).get();
-      const receiverDoc = await usersCollection.doc(messageData.receiverId).get();
-      const skillDoc = messageData.skillId ? await skillsCollection.doc(messageData.skillId).get() : null;
-      
-      allMessages.push({
-        id: messageDoc.id,
-        ...messageData,
-        senderId: { id: senderDoc.id, name: senderDoc.data().name },
-        receiverId: { id: receiverDoc.id, name: receiverDoc.data().name },
-        skillId: skillDoc ? { id: skillDoc.id, title: skillDoc.data().title } : null
-      });
-    }
-    
-    // Sort by creation date
-    allMessages.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    
-    res.json(allMessages);
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server error');
